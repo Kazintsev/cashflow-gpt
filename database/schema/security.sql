@@ -33,3 +33,4 @@ ALTER TABLE public."receipt_items" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."receipts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."transaction_category_allocations" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."transactions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.obligation_log ENABLE ROW LEVEL SECURITY;

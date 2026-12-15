@@ -41,7 +41,7 @@ try {
     const counts=await one("select (select count(*)::int from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r') tables, (select count(*)::int from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='v') views, (select count(*)::int from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public') functions, (select count(*)::int from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='S') sequences, (select count(*)::int from pg_constraint c join pg_namespace n on n.oid=c.connamespace where n.nspname='public' and c.contype<>'n') constraints, (select count(*)::int from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and not t.tgisinternal) triggers, (select count(*)::int from pg_index i join pg_class c on c.oid=i.indrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and not exists(select 1 from pg_constraint co where co.conindid=i.indexrelid)) additional_indexes");
     assert.deepEqual(counts,manifest.expected_counts);
   });
-  await check('all 76 function bodies compile after dependencies exist',async()=>{
+  await check('all declared function bodies compile after dependencies exist',async()=>{
     for(const f of manifest.functions) await db.exec(read(f.path));
   });
   await check('owner-only installation and invoker views',async()=>{
@@ -140,6 +140,52 @@ try {
   });
   await check('previous business day reconciliation boundaries and all rows',async()=>{
     await db.exec(read('tests/previous-day-operations.sql'));
+  });
+  const plan=(key,verb,args)=>scalar('select public.obligation_command($1,$2,$3::jsonb)',[key,verb,JSON.stringify(args)]);
+  const today=await scalar('select public.finance_business_date(now())::text');
+  const draft={description:'Synthetic workshop',amount:80,period_start:today,period_end:today,event_date:today,living_budget_exempt:true};
+  await check('obligation lifecycle, replay, key conflict and access limits',async()=>{
+    for(const role of ['anon','authenticated','service_role']) {
+      assert.equal(await scalar("select has_function_privilege($1,'public.obligation_command(text,text,jsonb)','EXECUTE')",[role]),false);
+      assert.equal(await scalar("select has_table_privilege($1,'public.obligation_log','SELECT')",[role]),false);
+    }
+    const create=amount=>plan('plan-one','create_obligation',{...draft,amount,source_ref:'example-one'});
+    const event_id=Number(await create(80));
+    assert.equal(Number(await create(80)),event_id);
+    await mustReject(()=>create(90),/key conflict/);
+    await plan('edit-one','update_obligation',{event_id,amount:95,expected_amount:80});
+    await plan('cancel-one','cancel_obligation',{event_id,reason:'Synthetic cancellation'});
+    assert.equal(await scalar('select status from cash_flow_events where id=$1',[event_id]),'cancelled');
+    assert.equal(Number(await scalar("select count(*) from obligation_log where result_id=$1",[event_id])),3);
+  });
+  await check('link existing expense once, protect payment and reconcile without new cash flow',async()=>{
+    const event_id=Number(await plan('plan-two','create_obligation',{...draft,source_ref:'example-two'}));
+    const transaction_id=Number(await command('demo-workshop','record_transaction',{transaction_type:'expense',amount:65,from_account_id:ids['Demo Bank'],budget_effect:'excluded',occurred_at:await scalar('select now()::text')}));
+    const before=await status();
+    await plan('attach','link_payment',{event_id,transaction_id,amount:65});
+    await mustReject(()=>plan('bad-cancel','cancel_obligation',{event_id,reason:'test'}),/reconcile/);
+    const invoice={event_id,expected_amount:80,expected_paid:65,invoice_ref:'invoice-two',reason:'Synthetic invoice'};
+    await mustReject(()=>plan('too-low','reconcile_invoice',{...invoice,amount:55}),/funding conflict/);
+    await plan('invoice','reconcile_invoice',{...invoice,amount:65});
+    assert.equal(await scalar('select status from cash_flow_events where id=$1',[event_id]),'executed');
+    const after=await status();
+    assert.equal(before.cash.actual_cash,after.cash.actual_cash);
+    assert.deepEqual(before.weekly_budget,after.weekly_budget);
+  });
+  await check('monthly clipping, invoice override survives regeneration, versioned weekly schedule',async()=>{
+    const year=Number(today.slice(0,4))+1;
+    const start=year+'-02-01', end=year+'-03-31';
+    const rule_id=Number(await plan('series','create_recurring_rule',{name:'Demo service',amount:75,effective_from:start,payment_day:31,schedule_type:'monthly',living_budget_exempt:true}));
+    const generate=()=>scalar('select public.generate_cash_flow_events($1,$2)',[start,end]);
+    await generate();
+    const event_id=Number(await scalar("select id from cash_flow_events where rule_id=$1 and event_date=($2::date-1)",[rule_id,year+'-03-01']));
+    await plan('adjust','reconcile_invoice',{event_id,expected_amount:75,amount:70,expected_paid:0,invoice_ref:'feb-demo',reason:'test'});
+    await generate();
+    assert.equal(Number(await scalar('select amount from cash_flow_events where id=$1',[event_id])),70);
+    const next=await plan('revision','update_recurring_rule',{rule_id,effective_from:year+'-03-01',schedule_type:'weekly',payment_day:3,reason:'test'});
+    await generate();
+    assert.equal(Number(await scalar("select count(*) from cash_flow_events where rule_id=$1 and status<>'cancelled' and event_date between $2 and $3",[rule_id,start,end])),1);
+    assert.ok(Number(await scalar("select count(*) from cash_flow_events where rule_id=$1 and status='planned' and event_date between $2 and $3",[next,start,end]))>=4);
   });
   console.log('PASS '+passed+' database checks');
 } catch(e) {

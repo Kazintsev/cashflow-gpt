@@ -247,3 +247,9 @@ from public.get_financial_position_at(
 ```
 
 Различайте прогноз и статус до дохода. Полный перечень перегрузок и возвращаемых полей — в [каталоге функций](functions.md).
+
+<a id="obligations"></a>
+
+## 9. Управление планами
+
+`public.obligation_command(p_key text, p_command text, p_args jsonb) RETURNS bigint`. [Команды, аргументы, ограничители и пример сверки](obligations.md). При смене версии правила используй возвращённый ID. Для ранее учтённого расхода проверь распределения и вызови link_payment.

@@ -707,6 +707,13 @@
           "nullable": true,
           "default_expression": null,
           "identity": "none"
+        },
+        {
+          "name": "plan_override",
+          "sql_type": "boolean",
+          "nullable": false,
+          "default_expression": "false",
+          "identity": "none"
         }
       ],
       "observed_rls_enabled": false,
@@ -2811,6 +2818,79 @@
       ],
       "source_path": "database/schema/tables/transactions.sql",
       "installed_rls_enabled": true
+    },
+    {
+      "name": "obligation_log",
+      "kind": "table",
+      "doc_ref": "docs/schema.md#table-obligation-log",
+      "columns": [
+        {
+          "name": "request_key",
+          "sql_type": "text",
+          "nullable": false,
+          "default_expression": null,
+          "identity": "none"
+        },
+        {
+          "name": "command",
+          "sql_type": "text",
+          "nullable": false,
+          "default_expression": null,
+          "identity": "none"
+        },
+        {
+          "name": "args",
+          "sql_type": "jsonb",
+          "nullable": false,
+          "default_expression": null,
+          "identity": "none"
+        },
+        {
+          "name": "result_id",
+          "sql_type": "bigint",
+          "nullable": false,
+          "default_expression": null,
+          "identity": "none"
+        },
+        {
+          "name": "before_state",
+          "sql_type": "jsonb",
+          "nullable": true,
+          "default_expression": null,
+          "identity": "none"
+        },
+        {
+          "name": "after_state",
+          "sql_type": "jsonb",
+          "nullable": false,
+          "default_expression": null,
+          "identity": "none"
+        },
+        {
+          "name": "changed_at",
+          "sql_type": "timestamp with time zone",
+          "nullable": false,
+          "default_expression": "clock_timestamp()",
+          "identity": "none"
+        },
+        {
+          "name": "actor",
+          "sql_type": "text",
+          "nullable": false,
+          "default_expression": "CURRENT_USER",
+          "identity": "none"
+        }
+      ],
+      "observed_rls_enabled": true,
+      "installed_rls_enabled": true,
+      "constraints": [
+        {
+          "name": "obligation_log_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (request_key)"
+        }
+      ],
+      "source_path": "database/schema/tables/obligation_log.sql"
     }
   ],
   "triggers": [
@@ -3133,5 +3213,6 @@
       "source_path": "database/schema/triggers.sql"
     }
   ],
-  "source_manifest": "database/manifest.json"
+  "source_manifest": "database/manifest.json",
+  "portable_revision": "obligations-v1"
 }

@@ -24,5 +24,6 @@ CREATE TABLE public."cash_flow_events" (
   "source_key" text,
   "fulfillment_mode" text DEFAULT 'dated_payment'::text NOT NULL,
   "liability_payment_schedule_id" bigint,
-  "income_completed_at" timestamp with time zone
+  "income_completed_at" timestamp with time zone,
+  "plan_override" boolean NOT NULL DEFAULT false
 );

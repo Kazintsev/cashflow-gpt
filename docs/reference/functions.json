@@ -1833,7 +1833,49 @@
       "doc_ref": "docs/functions.md#fn-validate-transaction-category-allocations-deferred-2a4024676f",
       "source_path": "database/functions/validate_transaction_category_allocations_deferred--2a4024676f.sql",
       "portability_changes": []
+    },
+    {
+      "signature_id": "fn-obligation-command-935f92980f",
+      "name": "obligation_command",
+      "qualified_name": "public.obligation_command",
+      "identity_arguments": "p_key text, p_command text, p_args jsonb",
+      "signature": "public.obligation_command(p_key text, p_command text, p_args jsonb)",
+      "parameters": [
+        {
+          "name": "p_key",
+          "sql_type": "text",
+          "has_default": false
+        },
+        {
+          "name": "p_command",
+          "sql_type": "text",
+          "has_default": false
+        },
+        {
+          "name": "p_args",
+          "sql_type": "jsonb",
+          "has_default": false
+        }
+      ],
+      "return_type": "bigint",
+      "declared_volatility": "VOLATILE",
+      "security": "INVOKER",
+      "usage_class": "application_entrypoint",
+      "documented_effect": "write",
+      "doc_ref": "docs/functions.md#fn-obligation-command-935f92980f",
+      "commands": [
+        "create_obligation",
+        "update_obligation",
+        "cancel_obligation",
+        "create_recurring_rule",
+        "update_recurring_rule",
+        "reconcile_invoice",
+        "link_payment"
+      ],
+      "source_path": "database/functions/obligation_command--935f92980f.sql",
+      "portability_changes": []
     }
   ],
-  "source_manifest": "database/manifest.json"
+  "source_manifest": "database/manifest.json",
+  "portable_revision": "obligations-v1"
 }

@@ -39,7 +39,7 @@ BEGIN
             amount=CASE WHEN public.cash_flow_events.status IN ('planned','partially_secured','secured') THEN EXCLUDED.amount ELSE public.cash_flow_events.amount END,
             description=EXCLUDED.description,account_id=coalesce(EXCLUDED.account_id,public.cash_flow_events.account_id),liability_id=EXCLUDED.liability_id,rule_id=EXCLUDED.rule_id,
             period_start=EXCLUDED.period_start,period_end=EXCLUDED.period_end,calculation_method=EXCLUDED.calculation_method,
-            living_budget_exempt=EXCLUDED.living_budget_exempt,source_type='rule',fulfillment_mode='dated_payment' WHERE public.cash_flow_events.status NOT IN ('executed','partially_executed','cancelled');
+            living_budget_exempt=EXCLUDED.living_budget_exempt,source_type='rule',fulfillment_mode='dated_payment' WHERE NOT public.cash_flow_events.plan_override AND public.cash_flow_events.status NOT IN ('executed','partially_executed','cancelled');
         END IF;
         d:=d+7;
       END LOOP;
@@ -89,7 +89,7 @@ BEGIN
           amount=CASE WHEN public.cash_flow_events.status IN ('planned','partially_secured','secured') THEN EXCLUDED.amount ELSE public.cash_flow_events.amount END,
           description=EXCLUDED.description,account_id=coalesce(EXCLUDED.account_id,public.cash_flow_events.account_id),liability_id=EXCLUDED.liability_id,rule_id=EXCLUDED.rule_id,
           period_start=EXCLUDED.period_start,period_end=EXCLUDED.period_end,calculation_method=EXCLUDED.calculation_method,
-          living_budget_exempt=EXCLUDED.living_budget_exempt,source_type='rule',fulfillment_mode='dated_payment' WHERE public.cash_flow_events.status NOT IN ('executed','partially_executed','cancelled');
+          living_budget_exempt=EXCLUDED.living_budget_exempt,source_type='rule',fulfillment_mode='dated_payment' WHERE NOT public.cash_flow_events.plan_override AND public.cash_flow_events.status NOT IN ('executed','partially_executed','cancelled');
       END IF;
       period:=(period+interval '1 month')::date;
     END LOOP;
@@ -114,9 +114,9 @@ BEGIN
       amount=CASE WHEN public.cash_flow_events.status IN ('planned','partially_secured','secured') THEN EXCLUDED.amount ELSE public.cash_flow_events.amount END,
       description=EXCLUDED.description,account_id=coalesce(EXCLUDED.account_id,public.cash_flow_events.account_id),liability_id=EXCLUDED.liability_id,
       period_start=EXCLUDED.period_start,period_end=EXCLUDED.period_end,calculation_method='bank_schedule',living_budget_exempt=true,
-      source_type='bank_schedule',fulfillment_mode='dated_payment',liability_payment_schedule_id=EXCLUDED.liability_payment_schedule_id WHERE public.cash_flow_events.status NOT IN ('executed','partially_executed','cancelled');
+      source_type='bank_schedule',fulfillment_mode='dated_payment',liability_payment_schedule_id=EXCLUDED.liability_payment_schedule_id WHERE NOT public.cash_flow_events.plan_override AND public.cash_flow_events.status NOT IN ('executed','partially_executed','cancelled');
   END LOOP;
- FOR v_obsolete IN SELECT e.id FROM public.cash_flow_events e WHERE e.source_type IN ('rule','bank_schedule') AND e.source_key IS NOT NULL
+ FOR v_obsolete IN SELECT e.id FROM public.cash_flow_events e WHERE NOT e.plan_override AND e.source_type IN ('rule','bank_schedule') AND split_part(e.source_key,':',1)=e.source_type AND e.source_key IS NOT NULL
  AND e.event_date BETWEEN from_date AND to_date AND e.status NOT IN ('executed','partially_executed','cancelled') AND NOT(e.source_key=ANY(v_seen)) LOOP
   IF EXISTS(SELECT 1 FROM public.cash_flow_event_funding WHERE cash_flow_event_id=v_obsolete.id) THEN RAISE EXCEPTION 'event % has allocations: reconcile funding before removing its source',v_obsolete.id;END IF;
   UPDATE public.cash_flow_events SET status='cancelled' WHERE id=v_obsolete.id;

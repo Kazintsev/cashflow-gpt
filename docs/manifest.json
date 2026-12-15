@@ -231,6 +231,28 @@
       ],
       "evidence_status": "mixed",
       "purpose": "Канонические SQL-файлы, сборка, происхождение и отличия экспорта"
+    },
+    {
+      "id": "obligations",
+      "path": "docs/obligations.md",
+      "audience": [
+        "developer",
+        "runtime_agent",
+        "user"
+      ],
+      "evidence_status": "mixed",
+      "purpose": "Управление обязательствами и сверка счетов"
+    },
+    {
+      "id": "portability",
+      "path": "docs/portability.md",
+      "audience": [
+        "developer",
+        "runtime_agent",
+        "user"
+      ],
+      "evidence_status": "mixed",
+      "purpose": "Перенос между ассистентами и восстановление"
     }
   ],
   "tasks": [
@@ -366,6 +388,83 @@
         "docs/testing.md",
         "docs/api.md"
       ]
+    },
+    {
+      "intent": "create_obligation",
+      "effect": "write",
+      "read": [
+        "docs/obligations.md",
+        "docs/api.md#obligations"
+      ],
+      "function_id": "fn-obligation-command-935f92980f",
+      "command": "create_obligation"
+    },
+    {
+      "intent": "update_obligation",
+      "effect": "write",
+      "read": [
+        "docs/obligations.md",
+        "docs/api.md#obligations"
+      ],
+      "function_id": "fn-obligation-command-935f92980f",
+      "command": "update_obligation"
+    },
+    {
+      "intent": "cancel_obligation",
+      "effect": "write",
+      "read": [
+        "docs/obligations.md",
+        "docs/api.md#obligations"
+      ],
+      "function_id": "fn-obligation-command-935f92980f",
+      "command": "cancel_obligation"
+    },
+    {
+      "intent": "create_recurring_rule",
+      "effect": "write",
+      "read": [
+        "docs/obligations.md",
+        "docs/api.md#obligations"
+      ],
+      "function_id": "fn-obligation-command-935f92980f",
+      "command": "create_recurring_rule"
+    },
+    {
+      "intent": "update_recurring_rule",
+      "effect": "write",
+      "read": [
+        "docs/obligations.md",
+        "docs/api.md#obligations"
+      ],
+      "function_id": "fn-obligation-command-935f92980f",
+      "command": "update_recurring_rule"
+    },
+    {
+      "intent": "reconcile_invoice",
+      "effect": "write",
+      "read": [
+        "docs/obligations.md",
+        "docs/api.md#obligations"
+      ],
+      "function_id": "fn-obligation-command-935f92980f",
+      "command": "reconcile_invoice"
+    },
+    {
+      "intent": "link_payment",
+      "effect": "write",
+      "read": [
+        "docs/obligations.md",
+        "docs/api.md#obligations"
+      ],
+      "function_id": "fn-obligation-command-935f92980f",
+      "command": "link_payment"
+    },
+    {
+      "intent": "assistant_portability",
+      "effect": "none",
+      "read": [
+        "docs/portability.md"
+      ]
     }
   ],
   "catalogs": {
@@ -375,10 +474,11 @@
   "validation_command": "python3 scripts/check_docs.py",
   "clean_install_validation": {
     "engine": "PostgreSQL 18.3 (PGlite 0.5.8)",
-    "database_checks": 14,
-    "native_postgresql_17_verified": true,
-    "supabase_deployment_verified": true,
+    "database_checks": 18,
+    "native_postgresql_17_verified": false,
+    "supabase_deployment_verified": false,
     "native_validation": {
+      "scope": "historical pre-obligations build",
       "date": "2026-09-09",
       "engine": "PostgreSQL 17.6",
       "supabase_database_build": "17.6.1.166",
@@ -395,5 +495,6 @@
     "python3 scripts/build_sql.py --check",
     "python3 scripts/check_docs.py",
     "npm test"
-  ]
+  ],
+  "portable_revision": "obligations-v1"
 }

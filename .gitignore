@@ -5,3 +5,17 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Local finance data and connection profiles
+/private/
+/backups/
+*.dump
+*.dump.*
+*.sql.gz
+*.backup
+*.age
+*.pgpass
+.pgpass
+.pg_service.conf
+*.pem
+*.key

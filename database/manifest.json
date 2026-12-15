@@ -14,6 +14,7 @@
     "database/schema/tables/accounts.sql",
     "database/schema/tables/cash_flow_event_funding.sql",
     "database/schema/tables/cash_flow_events.sql",
+    "database/schema/tables/obligation_log.sql",
     "database/schema/tables/cash_flow_rules.sql",
     "database/schema/tables/categories.sql",
     "database/schema/tables/debt_goals.sql",
@@ -54,6 +55,7 @@
     "database/functions/forecast_free_cash--888649f7ff.sql",
     "database/functions/fund_event--e24cde05db.sql",
     "database/functions/generate_cash_flow_events--5188dc9aeb.sql",
+    "database/functions/obligation_command--935f92980f.sql",
     "database/functions/get_account_balance--329abeba8c.sql",
     "database/functions/get_account_balance--654dfdbb2e.sql",
     "database/functions/get_actual_cash--4d54a90000.sql",
@@ -578,14 +580,20 @@
       "identity_arguments": "",
       "path": "database/functions/validate_transaction_category_allocations_deferred--2a4024676f.sql",
       "portability_changes": []
+    },
+    {
+      "name": "obligation_command",
+      "identity_arguments": "p_key text, p_command text, p_args jsonb",
+      "path": "database/functions/obligation_command--935f92980f.sql",
+      "portability_changes": []
     }
   ],
   "expected_counts": {
-    "tables": 19,
+    "tables": 20,
     "views": 4,
-    "functions": 76,
+    "functions": 77,
     "sequences": 18,
-    "constraints": 144,
+    "constraints": 145,
     "additional_indexes": 43,
     "triggers": 53
   },
@@ -594,5 +602,6 @@
     "Enable RLS and revoke PUBLIC and Supabase client-role privileges on fresh install.",
     "Use security_invoker=true on all four views (one differs from observed source).",
     "Sequence counters are reset to declared starts; no runtime sequence values are exported."
-  ]
+  ],
+  "portable_revision": "obligations-v1"
 }

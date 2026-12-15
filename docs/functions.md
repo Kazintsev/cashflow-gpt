@@ -4,7 +4,7 @@
 >
 > Точные сигнатуры и отдельные якоря перегрузок. [Карта документации](index.md) · [Манифест](manifest.json)
 
-В каталоге 76 сигнатур схемы `public`, включая перегрузки и триггерные функции. Сигнатуры и возвращаемые типы получены из PostgreSQL 8 сентября 2026 года. Это инвентаризация, а не обещание стабильности всех внутренних вызовов. Для интеграции начинайте с [прикладного API](api.md).
+В каталоге 77 сигнатур (76 исходных и расширение управления обязательствами) схемы `public`, включая перегрузки и триггерные функции. Сигнатуры и возвращаемые типы получены из PostgreSQL 8 сентября 2026 года. Это инвентаризация, а не обещание стабильности всех внутренних вызовов. Для интеграции начинайте с [прикладного API](api.md).
 
 В сигнатурах ниже значения DEFAULT намеренно опущены; параметры с defaults перечислены отдельно. Для фактического вызова используйте именованные аргументы и явные типы. Полные тела с DEFAULT доступны по ссылке «Исходник SQL» у каждой сигнатуры. [Структура и отличия экспорта](source-code.md).
 
@@ -64,6 +64,7 @@
 | [`link_funding(p_event_id bigint, p_transaction_id bigint, p_amount numeric)`](#fn-link-funding-183bf77d8a) | `void` | VOLATILE |
 | [`link_funding(p_event_id bigint, p_transaction_id bigint, p_amount numeric, p_relation_type text)`](#fn-link-funding-baaab7d6e0) | `void` | VOLATILE |
 | [`normalize_credit_card_payment_semantics()`](#fn-normalize-credit-card-payment-semantics-4d193efffb) | `trigger` | VOLATILE |
+| [`obligation_command(text,text,jsonb)`](#fn-obligation-command-935f92980f) | `bigint` | VOLATILE |
 | [`normalize_payment_buffer_funding_semantics()`](#fn-normalize-payment-buffer-funding-semantics-16ab0a0576) | `trigger` | VOLATILE |
 | [`normalize_transaction_budget_effect()`](#fn-normalize-transaction-budget-effect-9e6add9034) | `trigger` | VOLATILE |
 | [`rebuild_debt_payment_movements(p_liability_id bigint)`](#fn-rebuild-debt-payment-movements-cadf8bb48d) | `void` | VOLATILE |
@@ -1324,3 +1325,11 @@ RETURNS trigger
 
 Триггерная функция. Вызывается механизмом триггеров; не использовать как пользовательскую команду. Привязки приведены в справочнике базы.
 
+
+<a id="fn-obligation-command-935f92980f"></a>
+
+## obligation_command
+
+`public.obligation_command(p_key text, p_command text, p_args jsonb) RETURNS bigint`
+
+VOLATILE · SECURITY INVOKER · [Исходник](../database/functions/obligation_command--935f92980f.sql) · [Команды и ограничения](obligations.md)

@@ -10,6 +10,8 @@
 
 | Задача / intent | Сначала прочитать | Дополнительно при необходимости |
 |---|---|---|
+| Управление обязательствами | [Команды](obligations.md) | [API](api.md#obligations) |
+| Смена ассистента и копии | [Перенос](portability.md) | [Инструкции](chat-instructions.md) |
 | Понять назначение / project_overview | [Обзор](overview.md) | [Руководство](user-guide.md) |
 | Развернуть свою копию / setup | [Первый запуск](start.md), [готовность выпуска](release.md) | [Архитектура](architecture.md) |
 | Получить статус / status | [Сценарий агента](agents.md#status), [контракт](api.md#status-read) | [Расчёты](calculations.md) |

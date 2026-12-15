@@ -5,7 +5,7 @@ DO $smoke$
 DECLARE
   passed text[] := ARRAY[]::text[];
   s jsonb; before_s jsonb; after_s jsonb; payload jsonb;
-  expected jsonb := '{"tables":19,"views":4,"functions":76,"sequences":18,"constraints":144,"additional_indexes":43,"triggers":53}';
+  expected jsonb := '{"tables":20,"views":4,"functions":77,"sequences":18,"constraints":145,"additional_indexes":43,"triggers":53}';
   actual jsonb; obj record; role_name text;
   bank bigint; cash bigint; card bigint; buffer_account bigint;
   food bigint; v_event_id bigint; loan bigint; tx bigint; anchor_account bigint;
@@ -38,7 +38,7 @@ BEGIN
     FOR obj IN SELECT pg_get_functiondef(oid) definition FROM pg_proc WHERE pronamespace='public'::regnamespace LOOP
       EXECUTE obj.definition;
     END LOOP;
-    passed := array_append(passed,'compile_76_functions');
+    passed := array_append(passed,'compile_77_functions');
 
     ASSERT NOT EXISTS(SELECT 1 FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r' AND NOT relrowsecurity), 'RLS disabled';
     ASSERT NOT EXISTS(SELECT 1 FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='v' AND NOT coalesce(reloptions @> ARRAY['security_invoker=true'],false)), 'view not invoker';
